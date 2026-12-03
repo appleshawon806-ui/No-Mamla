@@ -169,7 +169,9 @@ const FALLBACK_VERIFIED_UPDATES = [
 ];
 
 async function request(path, options = {}) {
-  const bases = [APP_CONFIG.apiBase, APP_CONFIG.fallbackApiBase];
+  const bases = [APP_CONFIG.apiBase, APP_CONFIG.fallbackApiBase]
+    .filter(Boolean)
+    .map((b) => String(b).replace(/\/+$/, ""));
   let lastError = null;
 
   for (const base of bases) {

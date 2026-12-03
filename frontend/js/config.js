@@ -1,11 +1,35 @@
 /** Runtime configuration for PathSathi BD Frontend. */
 
+const isLocalHost =
+  typeof window !== "undefined" &&
+  ["localhost", "127.0.0.1", ""].includes(window.location.hostname);
+
+const metaApiBase =
+  typeof document !== "undefined"
+    ? document.querySelector('meta[name="api-base"]')?.getAttribute("content")?.trim() || ""
+    : "";
+
+const storedApiBase = (() => {
+  try {
+    return typeof localStorage !== "undefined" ? localStorage.getItem("pathsathi_api_base") || "" : "";
+  } catch {
+    return "";
+  }
+})();
+
+const resolvedApiBase = (
+  (typeof window !== "undefined" && window.PATHSATHI_API_BASE) ||
+  metaApiBase ||
+  storedApiBase ||
+  "/api"
+).replace(/\/+$/, "");
+
 export const APP_CONFIG = {
-  appName: "PathSathi BD",
+  appName: "নো মামলা (No Mamla)",
   taglineEn: "Your Journey, Your Safety, Your Companion.",
   taglineBn: "আপনার যাত্রা, আপনার নিরাপত্তা, আপনার পথসাথী।",
-  apiBase: window.PATHSATHI_API_BASE || "/api",
-  fallbackApiBase: "http://127.0.0.1:8000/api",
+  apiBase: resolvedApiBase,
+  fallbackApiBase: isLocalHost ? "http://127.0.0.1:8000/api" : null,
   defaultVerifiedDate: "2026-12-01",
   map: {
     defaultCenter: [23.8103, 90.4125], // Dhaka, Bangladesh

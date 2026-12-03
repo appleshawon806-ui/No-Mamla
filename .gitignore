@@ -1,4 +1,8 @@
 .env
+.env.*
+!.env.example
 frontend/.env
-.env
-frontend/.env
+node_modules/
+__pycache__/
+.pytest_cache/
+backend/*.db
