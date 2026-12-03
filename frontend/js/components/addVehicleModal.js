@@ -258,8 +258,8 @@ export function openVehicleModal(existingVehicle = null, onSaved = () => {}) {
                 </select>
               </div>
               <div class="form-field">
-                <label for="veh-reg-serial">${isBn ? "নম্বর সিরিজ (যেমন: 54-2281)" : "NumberDigits (e.g., 54-2281)"}</label>
-                <input id="veh-reg-serial" placeholder="54-2281" value="" />
+                <label for="veh-reg-serial">${isBn ? "নম্বর সিরিজ (৬ সংখ্যা, যেমন: 54-2281)" : "Plate Digits (Max 6 digits, e.g., 54-2281)"}</label>
+                <input id="veh-reg-serial" type="tel" inputmode="numeric" maxlength="7" placeholder="54-2281" value="" />
               </div>
             </div>
 
@@ -286,7 +286,7 @@ export function openVehicleModal(existingVehicle = null, onSaved = () => {}) {
 
             <div class="form-field" style="margin-top:0.55rem;">
               <label for="veh-reg">${t("vehRegLabel")}</label>
-              <input id="veh-reg" value="${escAttr(existingVehicle?.registrationNumber || "")}" placeholder="${isBn ? "উপরে বাছাই করলে স্বয়ংক্রিয়ভাবে তৈরি হবে অথবা নিজে লিখুন" : "Auto-composed above or type manually (e.g., DHAKA METRO-LA-54-2281)"}" />
+              <input id="veh-reg" readonly value="${escAttr(existingVehicle?.registrationNumber || "")}" placeholder="${isBn ? "উপরে মেট্রো, সিরিজ ও ৬ সংখ্যা দিলে স্বয়ংক্রিয়ভাবে তৈরি হবে" : "Auto-composed from Metro + Series + 6 digits above"}" />
             </div>
           </div>
 
@@ -481,7 +481,22 @@ export function openVehicleModal(existingVehicle = null, onSaved = () => {}) {
   });
 
   metroSelect?.addEventListener("change", () => composeRegistration(true));
-  serialInput?.addEventListener("input", () => composeRegistration(true));
+  serialInput?.addEventListener("keydown", (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key.length === 1 && !/[0-9]/.test(e.key)) {
+      e.preventDefault();
+    }
+  });
+  serialInput?.addEventListener("beforeinput", (e) => {
+    if (e.data && /[^0-9]/.test(e.data)) {
+      e.preventDefault();
+    }
+  });
+  serialInput?.addEventListener("input", () => {
+    const digits = serialInput.value.replace(/\D/g, "").slice(0, 6);
+    serialInput.value = digits.length > 2 ? `${digits.slice(0, 2)}-${digits.slice(2, 6)}` : digits;
+    composeRegistration(true);
+  });
 
   bikeLetterSelect?.addEventListener("change", () => {
     kindSelect.value = "motorcycle";

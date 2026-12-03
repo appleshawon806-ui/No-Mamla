@@ -132,16 +132,13 @@ export function renderShell(currentRoute) {
   const unreadCount = computeUnreadUpdates(cachedUpdatesList).length;
   const headerControlsHtml = `
     <div class="header-circle-actions">
-      <button type="button" class="header-circle-btn" id="header-lang-btn" title="${t("langToggleTitle")}" aria-label="${t("langToggleTitle")}">
-        ${t("langToggleLabel")}
-      </button>
       <button type="button" class="header-circle-btn" id="header-notif-btn" title="${t("notifTitle")}" aria-label="${t("notifTitle")}">
         ${icon("bell", 18)}
         <span class="notif-badge-dot" id="header-notif-badge" style="display:${unreadCount > 0 ? "inline-block" : "none"};">${unreadCount > 9 ? "9+" : unreadCount}</span>
       </button>
-      <button type="button" class="header-circle-btn" id="header-theme-btn" aria-label="${t("themeLabel")}">
-        ${themeIcon}
-      </button>
+      <a href="#home" class="header-circle-btn header-logo-btn" id="header-logo-home-btn" title="${t("navHome")}" aria-label="${t("navHome")}">
+        <img src="./assets/no-mamla-logo.png" alt="No Mamla" />
+      </a>
     </div>
   `;
 
@@ -239,16 +236,6 @@ export function renderShell(currentRoute) {
             </div>
           </div>
         </a>
-
-        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.6rem;font-size:0.78rem;">
-          <span>${t("footerCopyright")}</span>
-          <div style="display:flex;flex-wrap:wrap;gap:0.9rem;">
-            <a href="#about">${t("navAbout")}</a>
-            <a href="#updates">${t("updatesTitle")}</a>
-            <a href="#roadside">${t("roadsideTitle")}</a>
-            <a href="#emergency">${t("navEmergency")}</a>
-          </div>
-        </div>
       </div>
     `;
   } else {
@@ -264,10 +251,6 @@ export function renderShell(currentRoute) {
     }
   });
 
-  document.getElementById("header-lang-btn")?.addEventListener("click", () => {
-    setLang(state.lang === "bn" ? "en" : "bn");
-  });
-
   document.getElementById("header-notif-btn")?.addEventListener("click", () => {
     if (cachedUpdatesList.length) {
       markUpdatesSeen(cachedUpdatesList.map((u) => u.id));
@@ -275,10 +258,6 @@ export function renderShell(currentRoute) {
     const badgeEl = document.getElementById("header-notif-badge");
     if (badgeEl) badgeEl.style.display = "none";
     window.location.hash = "#updates";
-  });
-
-  document.getElementById("header-theme-btn")?.addEventListener("click", () => {
-    toggleQuickTheme();
   });
 
   // Non-blocking sync of latest updates for Notification count & Ticker

@@ -488,7 +488,7 @@ export function renderLiveMap(mountEl, initialDestQuery = "") {
             </div>
           </section>
 
-          <!-- Floating Right Map & Community Action Controls -->
+          <!-- Floating Right Map Controls -->
           <div class="gnav-right-controls">
             <button type="button" class="gnav-fab" id="map-locate-me-btn" title="${t("mapMyLocation")}" aria-label="${t("mapMyLocation")}">
               ${icon("locate", 18)}
@@ -498,12 +498,6 @@ export function renderLiveMap(mountEl, initialDestQuery = "") {
             </button>
             <button type="button" class="gnav-fab" id="map-zoom-out" title="${t("mapZoomOut")}" aria-label="${t("mapZoomOut")}">
               <span style="font-weight:800;font-size:1.1rem;line-height:1;">&minus;</span>
-            </button>
-            <button type="button" class="gnav-fab gnav-fab-jam" id="pin-traffic-jam-btn" title="${copy.trafficJam}" aria-label="${copy.trafficJam}">
-              ${icon("alert", 17)}
-            </button>
-            <button type="button" class="gnav-fab gnav-fab-police" id="pin-police-checkpost-btn" title="${copy.policeCheckpost}" aria-label="${copy.policeCheckpost}">
-              ${icon("shieldCheck", 17)}
             </button>
           </div>
         </div>
@@ -668,35 +662,9 @@ export function renderLiveMap(mountEl, initialDestQuery = "") {
       .addTo(map)
       .bindPopup(userCoords.label);
 
-    renderCommunityMarkers();
-
-    // Fetch dynamic map alerts from Supabase cleanly without blocking initial render
-    api.getMapAlerts().then((remotePins) => {
-      if (Array.isArray(remotePins) && remotePins.length) {
-        communityPins = remotePins;
-        saveCommunityPins(communityPins);
-        renderCommunityMarkers();
-      }
-    }).catch(() => {});
-
-    // Remove popup click handler via popupopen
-    map.on("popupopen", (ev) => {
-      const el = ev.popup?.getElement();
-      const rmBtn = el?.querySelector("[data-remove-pin]");
-      if (rmBtn) {
-        rmBtn.addEventListener("click", () => {
-          const pinId = rmBtn.getAttribute("data-remove-pin");
-          communityPins = communityPins.filter((p) => p.id !== pinId);
-          saveCommunityPins(communityPins);
-          renderCommunityMarkers();
-          map.closePopup();
-          api.deleteMapAlert(pinId).catch(() => {});
-        });
-      }
-    });
-
-    // Click/tap anywhere on map drops destination pin and calculates route immediately
+    // Click/tap anywhere on map drops destination pin and calculates route (locked while navigating)
     map.on("click", (ev) => {
+      if (isNavigating) return;
       suggestionsEl.style.display = "none";
       const { lat, lng } = ev.latlng;
       const label = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
@@ -797,9 +765,26 @@ export function renderLiveMap(mountEl, initialDestQuery = "") {
     );
   }
 
+  function setNavigationLockUi(locked) {
+    if (searchInput) searchInput.disabled = locked;
+    if (searchClearBtn) searchClearBtn.disabled = locked;
+    suggestionsEl.style.display = "none";
+    mountEl.querySelectorAll("[data-place-idx]").forEach((btn) => {
+      btn.disabled = locked;
+    });
+    if (locked) {
+      statusLabelEl.textContent = isBn
+        ? "নেভিগেশন লক — থামাতে 'বন্ধ করুন' চাপুন"
+        : "Navigation locked — press Stop to change route";
+    } else if (destCoords) {
+      statusLabelEl.textContent = "";
+    }
+  }
+
   function startNavigation() {
     if (!activeRouteCoords.length) return;
     isNavigating = true;
+    setNavigationLockUi(true);
     startStopBtn.innerHTML = `${icon("square", 14)} <span>${copy.stopNav}</span>`;
     startStopBtn.classList.add("btn-danger");
     startStopBtn.classList.remove("btn-primary");
@@ -809,6 +794,7 @@ export function renderLiveMap(mountEl, initialDestQuery = "") {
 
   function stopNavigation() {
     isNavigating = false;
+    setNavigationLockUi(false);
     stopDemoDrive(false);
     startStopBtn.innerHTML = `${icon("navigation", 14)} <span>${copy.startNav}</span>`;
     startStopBtn.classList.remove("btn-danger");
@@ -846,7 +832,7 @@ export function renderLiveMap(mountEl, initialDestQuery = "") {
 
   async function startDemoDrive() {
     if (isDemoDriving) {
-      stopDemoDrive(false);
+      stopNavigation();
       return;
     }
     if (!activeRouteCoords.length) {
@@ -861,6 +847,7 @@ export function renderLiveMap(mountEl, initialDestQuery = "") {
 
     isDemoDriving = true;
     isNavigating = true;
+    setNavigationLockUi(true);
     startStopBtn.innerHTML = `${icon("square", 14)} <span>${copy.stopNav}</span>`;
     startStopBtn.classList.add("btn-danger");
     startStopBtn.classList.remove("btn-primary");
@@ -875,7 +862,7 @@ export function renderLiveMap(mountEl, initialDestQuery = "") {
 
     demoIntervalId = setInterval(() => {
       if (!isDemoDriving || pointIdx >= totalPts) {
-        stopDemoDrive(false);
+        stopNavigation();
         renderTurnStep(routeSteps.length - 1, true);
         return;
       }
@@ -1047,6 +1034,7 @@ export function renderLiveMap(mountEl, initialDestQuery = "") {
   // Quick Landmark Chips
   mountEl.querySelectorAll("[data-place-idx]").forEach((btn) => {
     btn.addEventListener("click", () => {
+      if (isNavigating) return;
       const p = quickChips[Number(btn.getAttribute("data-place-idx"))];
       if (!p) return;
       suggestionsEl.style.display = "none";
@@ -1110,6 +1098,7 @@ export function renderLiveMap(mountEl, initialDestQuery = "") {
 
   document.getElementById("map-route-form")?.addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (isNavigating) return;
     const q = searchInput.value.trim();
     if (!q) return;
     suggestionsEl.style.display = "none";

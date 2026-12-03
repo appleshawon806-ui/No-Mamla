@@ -6,6 +6,13 @@ import { pick, t } from "../i18n.js";
 import { icon } from "../icons.js";
 import { state } from "../state.js";
 
+function normalizeBdLocalDigits(raw) {
+  let digits = String(raw || "").replace(/\D/g, "");
+  if (digits.startsWith("880")) digits = digits.slice(3);
+  digits = digits.replace(/^0+/, "");
+  return digits.slice(0, 10);
+}
+
 export async function renderEmergency(container) {
   let contacts = await api.getEmergencyContacts();
   let editingId = null;
@@ -130,7 +137,10 @@ export async function renderEmergency(container) {
               </div>
               <div class="form-field">
                 <label for="emg-phone">${t("fieldPhone")}</label>
-                <input id="emg-phone" required value="${editingItem ? editingItem.phone : ""}" placeholder="01XXXXXXXXX" />
+                <div class="bd-phone-group">
+                  <span class="bd-phone-prefix">+880</span>
+                  <input id="emg-phone" type="tel" inputmode="numeric" maxlength="10" required value="${editingItem ? normalizeBdLocalDigits(editingItem.phone) : ""}" placeholder="XXXXXXXXXX" />
+                </div>
               </div>
               <div class="form-field">
                 <label for="emg-avail">${t("fieldAvail")}</label>
@@ -190,12 +200,30 @@ export async function renderEmergency(container) {
       </div>
     `;
 
+    const emgPhoneInput = document.getElementById("emg-phone");
+    emgPhoneInput?.addEventListener("keydown", (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key.length === 1 && !/[0-9]/.test(e.key)) e.preventDefault();
+    });
+    emgPhoneInput?.addEventListener("beforeinput", (e) => {
+      if (e.data && /[^0-9]/.test(e.data)) e.preventDefault();
+    });
+    emgPhoneInput?.addEventListener("input", () => {
+      emgPhoneInput.value = normalizeBdLocalDigits(emgPhoneInput.value);
+    });
+
     document.getElementById("emergency-contact-form")?.addEventListener("submit", async (e) => {
       e.preventDefault();
+      const phoneDigits = normalizeBdLocalDigits(emgPhoneInput?.value || "");
+      if (phoneDigits.length !== 10) {
+        showToast(isBn ? "দয়া করে +880 এর পর সঠিক ১০ সংখ্যার মোবাইল নম্বর দিন।" : "Please enter exactly 10 digits after +880.");
+        emgPhoneInput?.focus();
+        return;
+      }
       const payload = {
         nameBn: document.getElementById("emg-name-bn").value.trim(),
         nameEn: document.getElementById("emg-name-en").value.trim(),
-        phone: document.getElementById("emg-phone").value.trim(),
+        phone: `+880${phoneDigits}`,
         availability: document.getElementById("emg-avail").value.trim() || "24/7",
         descriptionBn: document.getElementById("emg-desc-bn").value.trim(),
         descriptionEn: document.getElementById("emg-desc-en").value.trim(),
