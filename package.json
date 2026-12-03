@@ -1,0 +1,15 @@
+{
+  "name": "pathsathi-bd",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PathSathi BD — Bangladesh Road Law & Safety Application",
+  "scripts": {
+    "dev": "bash ./start.sh",
+    "dev:backend": "cd backend && python3 -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload",
+    "dev:frontend": "cd frontend && python3 server.py",
+    "test": "pytest -v backend/tests/test_api.py"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0"
+  }
+}

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#047857" />
+  <meta name="description" content="নো মামলা (No Mamla) — আপনার যাত্রা, আপনার নিরাপত্তা। বাংলাদেশের সড়ক আইন, যানবাহন গ্যারেজ, লাইভ ম্যাপ ও জরুরি সেবা।" />
+  <title>নো মামলা — No Mamla</title>
+  <link rel="manifest" href="./manifest.json" />
+
+  <!-- Fonts: Inter + Hind Siliguri + Noto Sans Bengali -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Local Vendored Leaflet & Supabase -->
+  <link rel="stylesheet" href="./vendor/leaflet.css" />
+  <script src="./vendor/leaflet.js"></script>
+  <script src="./vendor/supabase.js"></script>
+
+  <!-- Three.js Import Map (with graceful local 3D Canvas fallback when offline) -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <!-- Prevent theme/language flash before render -->
+  <script>
+    (function () {
+      try {
+        var prefTheme = localStorage.getItem('pathsathi_theme') || 'light';
+        var resolved = prefTheme;
+        if (prefTheme === 'system') {
+          resolved = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-theme', resolved);
+        var lang = localStorage.getItem('pathsathi_lang') || 'bn';
+        document.documentElement.setAttribute('lang', lang);
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="./css/tokens.css?v=4" />
+  <link rel="stylesheet" href="./css/base.css?v=4" />
+  <link rel="stylesheet" href="./css/components.css?v=4" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content" id="skip-to-content">মূল অংশে যান</a>
+
+  <!-- Top Navigation Shell -->
+  <header id="app-header" class="app-header"></header>
+
+  <!-- Main SPA Mount -->
+  <main id="main-content" class="main-container" tabindex="-1">
+    <div class="loading-shell" role="status" aria-live="polite">
+      <div class="spinner"></div>
+      <p>লোড হচ্ছে...</p>
+    </div>
+  </main>
+
+  <!-- Desktop / Tablet Footer -->
+  <footer id="app-footer" class="app-footer"></footer>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav id="mobile-bottom-nav" class="mobile-bottom-nav" aria-label="Mobile Navigation"></nav>
+
+  <!-- Modals & Drawers -->
+  <div id="more-sheet-root"></div>
+  <div id="search-modal-root"></div>
+  <div id="vehicle-modal-root"></div>
+  <div id="emergency-modal-root"></div>
+  <div id="toast-root" class="toast-root" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js?v=4"></script>
+</body>
+</html>

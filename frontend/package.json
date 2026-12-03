@@ -1,0 +1,9 @@
+{
+  "name": "pathsathi-bd-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PathSathi BD Mobile-First SPA Frontend",
+  "scripts": {
+    "dev": "python3 server.py"
+  }
+}
