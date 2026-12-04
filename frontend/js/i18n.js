@@ -21,6 +21,7 @@ export const TRANSLATIONS = {
     navDocuments: "গাড়ির কাগজপত্র",
     navPenalties: "জরিমানা ও দণ্ড",
     navBookmarks: "সংরক্ষিত",
+    navUniChat: "ইউনিচ্যাট",
     navAbout: "তথ্য ও সরকারি সূত্র",
 
     // Controls
@@ -466,6 +467,7 @@ export const TRANSLATIONS = {
     navDocuments: "Vehicle Docs",
     navPenalties: "Penalties",
     navBookmarks: "Bookmarks",
+    navUniChat: "UniChat",
     navAbout: "About & Sources",
 
     // Controls

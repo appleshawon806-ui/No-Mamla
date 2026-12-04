@@ -5,13 +5,17 @@ import { loadOfflineSnapshot, markSyncedNow, saveOfflineSnapshot, state } from "
 import {
   sbActivateVehicle,
   sbCreateMapAlert,
+  sbCreateUniChatMessage,
   sbCreateVehicle,
   sbDeleteMapAlert,
+  sbDeleteUniChatMessage,
   sbDeleteVehicle,
   sbGetLegalUpdates,
   sbGetMapAlerts,
   sbGetTrafficLaws,
+  sbGetUniChatMessages,
   sbGetVehicles,
+  sbReactUniChatMessage,
   sbUpdateVehicle,
 } from "./supabaseClient.js";
 
@@ -551,6 +555,92 @@ export const api = {
     } catch {
       // Fallback handled locally
     }
+  },
+  getUniChatMessages: async () => {
+    try {
+      const rows = await sbGetUniChatMessages();
+      if (Array.isArray(rows)) {
+        saveOfflineSnapshot("unichat:messages", rows);
+        markSyncedNow();
+        return rows;
+      }
+    } catch {
+      // Fallback to FastAPI backend
+    }
+    try {
+      const list = await request("/unichat");
+      saveOfflineSnapshot("unichat:messages", list);
+      return list;
+    } catch {
+      return loadOfflineSnapshot("unichat:messages")?.data || [];
+    }
+  },
+  sendUniChatMessage: async (payload) => {
+    try {
+      const created = await sbCreateUniChatMessage(payload);
+      markSyncedNow();
+      return created;
+    } catch {
+      try {
+        return await request("/unichat", { method: "POST", body: JSON.stringify(payload) });
+      } catch {
+        const localMsg = {
+          id: `uc-local-${Date.now().toString(36)}`,
+          senderName: payload.senderName || "PathSathi Rider",
+          senderCity: payload.senderCity || "Dhaka",
+          senderAvatar: payload.senderAvatar || "",
+          message: payload.message || "",
+          imageData: payload.imageData || "",
+          replyToId: payload.replyToId || "",
+          replyToSender: payload.replyToSender || "",
+          replyToText: payload.replyToText || "",
+          reactions: {},
+          createdAt: new Date().toISOString(),
+        };
+        const existing = loadOfflineSnapshot("unichat:messages")?.data || [];
+        saveOfflineSnapshot("unichat:messages", [...existing, localMsg]);
+        return localMsg;
+      }
+    }
+  },
+  reactUniChatMessage: async (id, emoji, userName, nextReactions) => {
+    try {
+      const updated = await sbReactUniChatMessage(id, nextReactions);
+      markSyncedNow();
+      return updated;
+    } catch {
+      try {
+        return await request(`/unichat/${encodeURIComponent(id)}/react`, {
+          method: "POST",
+          body: JSON.stringify({ emoji, userName }),
+        });
+      } catch {
+        const existing = loadOfflineSnapshot("unichat:messages")?.data || [];
+        saveOfflineSnapshot(
+          "unichat:messages",
+          existing.map((m) => (m.id === id ? { ...m, reactions: nextReactions } : m))
+        );
+        return { id, reactions: nextReactions };
+      }
+    }
+  },
+  deleteUniChatMessage: async (id) => {
+    try {
+      await sbDeleteUniChatMessage(id);
+      markSyncedNow();
+    } catch {
+      try {
+        await request(`/unichat/${encodeURIComponent(id)}`, { method: "DELETE" });
+      } catch {
+        // Fallback to local snapshot removal
+      }
+    }
+    const existing = loadOfflineSnapshot("unichat:messages")?.data || [];
+    saveOfflineSnapshot(
+      "unichat:messages",
+      existing.filter((m) => m.id !== id)
+    );
+    return null;
   },
 };
 

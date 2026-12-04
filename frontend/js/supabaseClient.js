@@ -281,3 +281,81 @@ export async function sbDeleteMapAlert(id) {
   if (error) throw error;
   return null;
 }
+
+function mapUniChatRowToApp(row) {
+  return {
+    id: String(row.id),
+    senderName: row.sender_name || "PathSathi Rider",
+    senderCity: row.sender_city || "Dhaka",
+    senderAvatar: row.sender_avatar || "",
+    message: row.message || "",
+    imageData: row.image_data || "",
+    replyToId: row.reply_to_id || "",
+    replyToSender: row.reply_to_sender || "",
+    replyToText: row.reply_to_text || "",
+    reactions: row.reactions && typeof row.reactions === "object" ? row.reactions : {},
+    createdAt: row.created_at || new Date().toISOString(),
+  };
+}
+
+export async function sbGetUniChatMessages() {
+  if (!supabase) throw new Error("Supabase client not initialized");
+  const { data, error } = await withTimeout(
+    supabase.from("unichat_messages").select("*").order("created_at", { ascending: false }).limit(100)
+  );
+  if (error) throw error;
+  return (data || []).reverse().map(mapUniChatRowToApp);
+}
+
+export async function sbCreateUniChatMessage({
+  senderName,
+  senderCity,
+  senderAvatar,
+  message,
+  imageData,
+  replyToId,
+  replyToSender,
+  replyToText,
+}) {
+  if (!supabase) throw new Error("Supabase client not initialized");
+  const { data, error } = await withTimeout(
+    supabase
+      .from("unichat_messages")
+      .insert({
+        sender_name: senderName || "PathSathi Rider",
+        sender_city: senderCity || "Dhaka",
+        sender_avatar: senderAvatar || "",
+        message: message || "",
+        image_data: imageData || "",
+        reply_to_id: replyToId || "",
+        reply_to_sender: replyToSender || "",
+        reply_to_text: replyToText || "",
+        reactions: {},
+      })
+      .select()
+      .single()
+  );
+  if (error) throw error;
+  return mapUniChatRowToApp(data);
+}
+
+export async function sbReactUniChatMessage(id, nextReactions) {
+  if (!supabase) throw new Error("Supabase client not initialized");
+  const { data, error } = await withTimeout(
+    supabase
+      .from("unichat_messages")
+      .update({ reactions: nextReactions || {} })
+      .eq("id", id)
+      .select()
+      .single()
+  );
+  if (error) throw error;
+  return mapUniChatRowToApp(data);
+}
+
+export async function sbDeleteUniChatMessage(id) {
+  if (!supabase) throw new Error("Supabase client not initialized");
+  const { error } = await withTimeout(supabase.from("unichat_messages").delete().eq("id", id));
+  if (error) throw error;
+  return null;
+}

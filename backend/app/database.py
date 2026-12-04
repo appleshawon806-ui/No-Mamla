@@ -168,6 +168,64 @@ def init_db() -> None:
             """
         )
 
+        cur.execute(
+            """
+            CREATE TABLE IF NOT EXISTS unichat_messages (
+                id TEXT PRIMARY KEY,
+                senderName TEXT NOT NULL,
+                senderCity TEXT NOT NULL DEFAULT 'Dhaka',
+                senderAvatar TEXT DEFAULT '',
+                message TEXT DEFAULT '',
+                imageData TEXT DEFAULT '',
+                replyToId TEXT DEFAULT '',
+                replyToSender TEXT DEFAULT '',
+                replyToText TEXT DEFAULT '',
+                reactions TEXT DEFAULT '{}',
+                createdAt TEXT NOT NULL
+            )
+            """
+        )
+
+        cur.execute("PRAGMA table_info(unichat_messages)")
+        existing_cols = {row[1] for row in cur.fetchall()}
+        for col_name, col_def in [
+            ("replyToId", "TEXT DEFAULT ''"),
+            ("replyToSender", "TEXT DEFAULT ''"),
+            ("replyToText", "TEXT DEFAULT ''"),
+            ("reactions", "TEXT DEFAULT '{}'"),
+        ]:
+            if col_name not in existing_cols:
+                cur.execute(f"ALTER TABLE unichat_messages ADD COLUMN {col_name} {col_def}")
+
+        cur.execute("SELECT COUNT(*) FROM unichat_messages")
+        if cur.fetchone()[0] == 0:
+            cur.executemany(
+                """
+                INSERT INTO unichat_messages (id, senderName, senderCity, senderAvatar, message, imageData, createdAt)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                """,
+                [
+                    (
+                        "uc-seed-1",
+                        "তানভীর আহমেদ",
+                        "Dhaka",
+                        "",
+                        "আসসালামু আলাইকুম! মিরপুর ১০ থেকে ফার্মগেট রোডে আজ কোনো ট্রাফিক বা চেকপোস্ট আপডেট আছে কি?",
+                        "",
+                        "2026-12-04T04:10:00+00:00",
+                    ),
+                    (
+                        "uc-seed-2",
+                        "সাকিব হাসান",
+                        "Dhaka",
+                        "",
+                        "বিজয় সরণি সিগন্যালে হেলমেট ও কাগজপত্র চেক চলছে—সবাই ডাবল হেলমেট ও ডিজিটাল প্লেট সাথে রাখবেন।",
+                        "",
+                        "2026-12-04T04:15:00+00:00",
+                    ),
+                ],
+            )
+
         # Upsert official laws & road signs so verified content stays current
         for item in LAWS_DATA:
             cur.execute(

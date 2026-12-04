@@ -16,12 +16,14 @@ import { renderPenalties } from "./pages/penalties.js";
 import { renderProfile } from "./pages/profile.js";
 import { renderRoadside } from "./pages/roadside.js";
 import { renderSigns } from "./pages/signs.js";
+import { renderUniChat } from "./pages/unichat.js";
 import { renderUpdates } from "./pages/updates.js";
 
 export const ROUTES = {
   home: renderHome,
   laws: renderLawsHub,
   garage: renderGarage,
+  unichat: renderUniChat,
   maintenance: renderMaintenance,
   "doc-tracker": renderDocTracker,
   updates: renderUpdates,

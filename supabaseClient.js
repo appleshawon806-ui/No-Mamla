@@ -15,4 +15,8 @@ export {
   sbGetMapAlerts,
   sbCreateMapAlert,
   sbDeleteMapAlert,
+  sbGetUniChatMessages,
+  sbCreateUniChatMessage,
+  sbReactUniChatMessage,
+  sbDeleteUniChatMessage,
 } from "./frontend/js/supabaseClient.js";

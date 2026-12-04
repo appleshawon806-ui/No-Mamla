@@ -2155,11 +2155,11 @@ mark.search-hl {
 }
 
 .mobile-bottom-nav {
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
 }
 
 .mobile-bottom-nav .bottom-nav-btn {
-  font-size: 0.7rem;
+  font-size: 0.65rem;
 }
 
 .mobile-bottom-nav .bottom-nav-btn.active {
@@ -3558,4 +3558,330 @@ mark.search-hl {
   object-fit: cover;
   object-position: center 34%;
   border-radius: 50%;
+}
+
+
+/* ==================== UniChat Community Group Chat ==================== */
+.unichat-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.unichat-header-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.85rem 1rem;
+}
+
+.unichat-board {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  min-height: 430px;
+  max-height: calc(100dvh - 235px);
+}
+
+.unichat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  background: var(--bg-canvas);
+}
+
+.unichat-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.unichat-row.mine {
+  justify-content: flex-end;
+}
+
+.unichat-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--brand-soft);
+  color: var(--brand-primary);
+  border: 1px solid var(--brand-soft-border);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.unichat-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.unichat-bubble {
+  max-width: min(78%, 480px);
+  padding: 0.6rem 0.8rem;
+  border-radius: 14px 14px 14px 4px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+}
+
+.unichat-bubble.mine {
+  border-radius: 14px 14px 4px 14px;
+  background: var(--brand-soft);
+  border-color: var(--brand-soft-border);
+}
+
+.unichat-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.unichat-meta strong {
+  color: var(--brand-primary);
+  font-size: 0.76rem;
+}
+
+.unichat-text {
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  line-height: 1.45;
+  word-break: break-word;
+}
+
+.unichat-img-thumb {
+  margin-top: 0.25rem;
+  max-width: 240px;
+  max-height: 200px;
+  border-radius: 10px;
+  object-fit: cover;
+  cursor: pointer;
+  border: 1px solid var(--border-color);
+}
+
+.unichat-preview-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.5rem 0.85rem;
+  background: var(--bg-subtle);
+  border-top: 1px solid var(--border-color);
+}
+
+.unichat-preview-bar img {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 1px solid var(--border-strong);
+}
+
+.unichat-composer {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 0.75rem;
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-color);
+}
+
+.unichat-attach-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--border-color);
+  background: var(--bg-subtle);
+  color: var(--brand-primary);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.unichat-composer input[type="text"] {
+  flex: 1;
+  min-width: 0;
+  padding: 0.55rem 0.85rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-color);
+  background: var(--bg-subtle);
+  color: var(--text-primary);
+  font-size: 0.88rem;
+  outline: none;
+}
+
+.unichat-composer input[type="text"]:focus {
+  border-color: var(--brand-primary);
+  background: var(--bg-surface);
+}
+
+.unichat-send-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.unichat-msg-col {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: min(82%, 500px);
+  gap: 0.25rem;
+}
+
+.unichat-msg-col.mine {
+  align-items: flex-end;
+}
+
+.unichat-msg-col .unichat-bubble {
+  max-width: 100%;
+}
+
+.unichat-reply-quote {
+  padding: 0.35rem 0.55rem;
+  border-left: 3px solid var(--brand-primary);
+  border-radius: 6px;
+  background: var(--bg-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  font-size: 0.76rem;
+  margin-bottom: 0.15rem;
+}
+
+.unichat-reply-quote strong {
+  color: var(--brand-primary);
+  font-size: 0.72rem;
+}
+
+.unichat-reply-quote span {
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 260px;
+}
+
+.unichat-msg-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.25rem;
+  padding-top: 0.25rem;
+  border-top: 1px dashed var(--border-color);
+}
+
+.unichat-act-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.1rem 0.28rem;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: color 0.12s, background-color 0.12s;
+}
+
+.unichat-act-btn:hover {
+  color: var(--brand-primary);
+  background: var(--bg-subtle);
+}
+
+.unichat-act-btn.danger:hover {
+  color: var(--danger);
+}
+
+.unichat-react-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.45rem;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-md);
+}
+
+.unichat-picker-emoji {
+  border: none;
+  background: transparent;
+  font-size: 1.15rem;
+  line-height: 1;
+  padding: 0.2rem;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform 0.12s;
+}
+
+.unichat-picker-emoji:hover {
+  transform: scale(1.25);
+}
+
+.unichat-reactions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.28rem;
+}
+
+.unichat-react-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22rem;
+  padding: 0.14rem 0.45rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-color);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.unichat-react-pill.active {
+  border-color: var(--brand-primary);
+  background: var(--brand-soft);
+}
+
+.unichat-reply-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.45rem 0.85rem;
+  background: var(--bg-subtle);
+  border-top: 1px solid var(--border-color);
+  border-left: 3px solid var(--brand-primary);
+}
+
+.unichat-reply-bar-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.unichat-reply-bar-copy strong {
+  display: block;
+  font-size: 0.74rem;
+  color: var(--brand-primary);
+}
+
+.unichat-reply-bar-copy div {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

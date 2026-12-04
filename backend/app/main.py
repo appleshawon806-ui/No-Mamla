@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .database import init_db
-from .routers import emergency, laws, meta, search, signs, updates, vehicles
+from .routers import emergency, laws, meta, search, signs, unichat, updates, vehicles
 
 
 @asynccontextmanager
@@ -37,6 +37,7 @@ app.include_router(emergency.router)
 app.include_router(search.router)
 app.include_router(vehicles.router)
 app.include_router(updates.router)
+app.include_router(unichat.router)
 
 
 @app.get("/")

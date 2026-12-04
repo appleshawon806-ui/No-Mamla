@@ -276,3 +276,51 @@ WHERE NOT EXISTS (SELECT 1 FROM public.map_alerts WHERE alert_type = 'Traffic Ja
 INSERT INTO public.map_alerts (alert_type, latitude, longitude)
 SELECT 'Police Checkpost', 23.7654, 90.3895
 WHERE NOT EXISTS (SELECT 1 FROM public.map_alerts WHERE alert_type = 'Police Checkpost');
+
+-- ----------------------------------------------------------------------------
+-- 5. UNICHAT MESSAGES TABLE (Community Group Chat + Photo Sharing)
+-- ----------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS public.unichat_messages (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  sender_name TEXT NOT NULL DEFAULT 'PathSathi Rider',
+  sender_city TEXT NOT NULL DEFAULT 'Dhaka',
+  sender_avatar TEXT DEFAULT '',
+  message TEXT DEFAULT '',
+  image_data TEXT DEFAULT '',
+  reply_to_id TEXT DEFAULT '',
+  reply_to_sender TEXT DEFAULT '',
+  reply_to_text TEXT DEFAULT '',
+  reactions JSONB NOT NULL DEFAULT '{}'::jsonb,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+ALTER TABLE public.unichat_messages ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Public read unichat_messages" ON public.unichat_messages;
+CREATE POLICY "Public read unichat_messages"
+  ON public.unichat_messages FOR SELECT
+  USING (true);
+
+DROP POLICY IF EXISTS "Public insert unichat_messages" ON public.unichat_messages;
+CREATE POLICY "Public insert unichat_messages"
+  ON public.unichat_messages FOR INSERT
+  WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Public update unichat_messages" ON public.unichat_messages;
+CREATE POLICY "Public update unichat_messages"
+  ON public.unichat_messages FOR UPDATE
+  USING (true)
+  WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Public delete unichat_messages" ON public.unichat_messages;
+CREATE POLICY "Public delete unichat_messages"
+  ON public.unichat_messages FOR DELETE
+  USING (true);
+
+INSERT INTO public.unichat_messages (sender_name, sender_city, message)
+SELECT 'তানভীর আহমেদ', 'Dhaka', 'আসসালামু আলাইকুম! মিরপুর ১০ থেকে ফার্মগেট রোডে আজ কোনো ট্রাফিক বা কাগজপত্র চেকপোস্ট আপডেট আছে কি?'
+WHERE NOT EXISTS (SELECT 1 FROM public.unichat_messages);
+
+INSERT INTO public.unichat_messages (sender_name, sender_city, message)
+SELECT 'সাকিব হাসান', 'Dhaka', 'বিজয় সরণি সিগন্যালে হেলমেট ও কাগজপত্র চেক চলছে—সবাই ডাবল হেলমেট ও ডিজিটাল প্লেট সাথে রাখবেন।'
+WHERE (SELECT COUNT(*) FROM public.unichat_messages) < 2;

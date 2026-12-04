@@ -46,6 +46,7 @@ function getSubpageTitle(route) {
     bookmarks: t("tileBookmarks"),
     about: t("tileSources"),
     map: t("liveMapTitle"),
+    unichat: t("navUniChat"),
     profile: t("profileTitle"),
   };
   return map[route] || t("brandName");
@@ -55,6 +56,7 @@ function activeTabForRoute(route) {
   if (route === "home") return "home";
   if (["map", "roadside"].includes(route)) return "map";
   if (["garage", "maintenance", "doc-tracker", "documents"].includes(route)) return "garage";
+  if (route === "unichat") return "unichat";
   if (["profile", "bookmarks"].includes(route)) return "profile";
   return "home";
 }
@@ -125,6 +127,7 @@ export function renderShell(currentRoute) {
       <a href="#home" class="desktop-pill-link ${activeTab === "home" ? "active" : ""}">${icon("home", 15)} ${t("navHome")}</a>
       <a href="#map" class="desktop-pill-link ${activeTab === "map" ? "active" : ""}">${icon("mapPin", 15)} ${t("navMap")}</a>
       <a href="#garage" class="desktop-pill-link ${activeTab === "garage" ? "active" : ""}">${icon("car", 15)} ${t("navGarage")}</a>
+      <a href="#unichat" class="desktop-pill-link ${activeTab === "unichat" ? "active" : ""}">${icon("messageCircle", 15)} ${t("navUniChat")}</a>
       <a href="#profile" class="desktop-pill-link ${activeTab === "profile" ? "active" : ""}">${icon("user", 15)} ${t("navProfile")}</a>
     </nav>
   `;
@@ -195,7 +198,7 @@ export function renderShell(currentRoute) {
     `;
   }
 
-  // 4 Primary Navigation Tabs: Home | Map | Garage | Profile
+  // 5 Primary Navigation Tabs: Home | Map | Garage | UniChat | Profile
   bottomNav.innerHTML = `
     <a href="#home" class="bottom-nav-btn ${activeTab === "home" ? "active" : ""}">
       ${icon("home", 20, activeTab === "home")}<span>${t("navHome")}</span>
@@ -205,6 +208,9 @@ export function renderShell(currentRoute) {
     </a>
     <a href="#garage" class="bottom-nav-btn ${activeTab === "garage" ? "active" : ""}">
       ${icon("car", 20)}<span>${t("navGarage")}</span>
+    </a>
+    <a href="#unichat" class="bottom-nav-btn ${activeTab === "unichat" ? "active" : ""}">
+      ${icon("messageCircle", 20, activeTab === "unichat")}<span>${t("navUniChat")}</span>
     </a>
     <a href="#profile" class="bottom-nav-btn ${activeTab === "profile" ? "active" : ""}">
       ${icon("user", 20, activeTab === "profile")}<span>${t("navProfile")}</span>
