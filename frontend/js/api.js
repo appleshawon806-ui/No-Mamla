@@ -308,6 +308,21 @@ export const api = {
         return true;
       });
 
+    const qs = new URLSearchParams();
+    if (params.category) qs.set("category", params.category);
+    if (params.ruleNature) qs.set("ruleNature", params.ruleNature);
+    if (params.q) qs.set("q", params.q);
+    const suffix = qs.toString() ? `?${qs.toString()}` : "";
+
+    try {
+      const liveRows = await cachedGet(`updates:${suffix}`, `/updates${suffix}`);
+      if (Array.isArray(liveRows) && liveRows.length) {
+        return liveRows;
+      }
+    } catch {
+      // Fall back to Supabase / offline snapshot
+    }
+
     try {
       const sbRows = await sbGetLegalUpdates();
       if (sbRows.length) {
@@ -316,19 +331,14 @@ export const api = {
         return filterRows(sbRows);
       }
     } catch {
-      // Fall back to FastAPI / local snapshot
+      // Fall back to local snapshot / static fallback
     }
 
-    const qs = new URLSearchParams();
-    if (params.category) qs.set("category", params.category);
-    if (params.ruleNature) qs.set("ruleNature", params.ruleNature);
-    if (params.q) qs.set("q", params.q);
-    const suffix = qs.toString() ? `?${qs.toString()}` : "";
-    try {
-      return await cachedGet(`updates:${suffix}`, `/updates${suffix}`);
-    } catch {
-      return loadOfflineSnapshot("updates:supabase")?.data || FALLBACK_VERIFIED_UPDATES;
-    }
+    return loadOfflineSnapshot(`updates:${suffix}`)?.data || loadOfflineSnapshot("updates:supabase")?.data || FALLBACK_VERIFIED_UPDATES;
+  },
+  refreshUpdates: async () => {
+    const res = await request("/updates/refresh", { method: "POST" });
+    return res;
   },
   searchGlobal: async (q, vehicleType = "") => {
     const term = (q || "").trim();

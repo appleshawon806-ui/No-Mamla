@@ -163,3 +163,32 @@ def test_legal_updates_and_search(client):
     # Search finds legal updates too
     sr = client.get("/api/search", params={"q": "Speed Limit Guidelines"}).json()
     assert len(sr["updates"]) >= 1
+
+
+def test_live_news_rss_parser_and_refresh_endpoint(client):
+    from app.services.news_fetcher import parse_google_news_rss
+
+    sample_rss = b"""<?xml version="1.0" encoding="UTF-8"?>
+    <rss version="2.0">
+      <channel>
+        <item>
+          <title>\xe0\xa6\xa1\xe0\xa7\x8d\xe0\xa6\xb0\xe0\xa6\xbe\xe0\xa6\x87\xe0\xa6\xad\xe0\xa6\xbf\xe0\xa6\x82 \xe0\xa6\xb2\xe0\xa6\xbe\xe0\xa6\x87\xe0\xa6\xb8\xe0\xa7\x87\xe0\xa6\xa8\xe0\xa7\x8d\xe0\xa6\xb8 \xe0\xa6\xa8\xe0\xa6\xac\xe0\xa6\xbe\xe0\xa7\x9f\xe0\xa6\xa8\xe0\xa7\x87 \xe0\xa6\xa8\xe0\xa6\xa4\xe0\xa7\x81\xe0\xa6\xa8 \xe0\xa6\xa8\xe0\xa6\xbf\xe0\xa7\x9f\xe0\xa6\xae \xe0\xa6\x9a\xe0\xa6\xbe\xe0\xa6\xb2\xe0\xa7\x81 \xe0\xa6\x95\xe0\xa6\xb0\xe0\xa6\xb2 \xe0\xa6\xac\xe0\xa6\xbf\xe0\xa6\x86\xe0\xa6\xb0\xe0\xa6\x9f\xe0\xa6\xbf\xe0\xa6\x8f - \xe0\xa6\xaa\xe0\xa7\x8d\xe0\xa6\xb0\xe0\xa6\xa5\xe0\xa6\xae \xe0\xa6\x86\xe0\xa6\xb2\xe0\xa7\x8b</title>
+          <link>https://www.prothomalo.com/bangladesh/brta-license-update</link>
+          <pubDate>Thu, 03 Dec 2026 09:30:00 GMT</pubDate>
+          <description>&lt;p&gt;BRTA announces digital driving license renewal update.&lt;/p&gt;</description>
+          <source url="https://www.prothomalo.com">\xe0\xa6\xaa\xe0\xa7\x8d\xe0\xa6\xb0\xe0\xa6\xa5\xe0\xa6\xae \xe0\xa6\x86\xe0\xa6\xb2\xe0\xa7\x8b</source>
+        </item>
+      </channel>
+    </rss>"""
+    parsed = parse_google_news_rss(sample_rss, limit=5)
+    assert len(parsed) == 1
+    assert parsed[0]["sourceName"] == "প্রথম আলো"
+    assert parsed[0]["titleBn"] == "ড্রাইভিং লাইসেন্স নবায়নে নতুন নিয়ম চালু করল বিআরটিএ"
+    assert parsed[0]["publicationDate"] == "2026-12-03"
+    assert parsed[0]["sourceUrl"] == "https://www.prothomalo.com/bangladesh/brta-license-update"
+    assert parsed[0]["category"] == "driving_license"
+
+    # Refresh endpoint gracefully handles offline sandbox and preserves fallback updates
+    refresh_res = client.post("/api/updates/refresh")
+    assert refresh_res.status_code == 200
+    assert len(client.get("/api/updates").json()) >= 7

@@ -5,6 +5,7 @@ from fastapi import APIRouter, HTTPException, Query
 
 from ..database import get_connection
 from ..models import LegalUpdate
+from ..services.news_fetcher import ensure_fresh_news_async, sync_live_news
 
 router = APIRouter(prefix="/api/updates", tags=["Legal Updates"])
 
@@ -16,6 +17,7 @@ def list_updates(
     q: Optional[str] = Query(default=None),
 ) -> list[LegalUpdate]:
     """Return verified Bangladesh traffic and legal updates ordered by publication date."""
+    ensure_fresh_news_async()
     clauses: list[str] = []
     params: list[str] = []
 
@@ -40,6 +42,13 @@ def list_updates(
     with get_connection() as conn:
         rows = conn.execute(sql, params).fetchall()
         return [LegalUpdate(**dict(r)) for r in rows]
+
+
+@router.post("/refresh")
+@router.get("/refresh")
+def refresh_live_updates() -> dict:
+    """Force-refresh live Bangladesh traffic law & BRTA news into SQLite cache."""
+    return sync_live_news(force=True)
 
 
 @router.get("/{update_id}", response_model=LegalUpdate)

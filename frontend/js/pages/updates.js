@@ -1,10 +1,10 @@
 /** Feature 06: Latest Traffic & Legal Updates Page (Verified Official Bangladesh Sources Only). */
 
 import { api } from "../api.js";
-import { renderOfflineBanner } from "../components/navbar.js";
+import { renderOfflineBanner, showToast } from "../components/navbar.js";
 import { pick, t } from "../i18n.js";
 import { icon } from "../icons.js";
-import { markUpdatesSeen, recordLastViewedInfo } from "../state.js";
+import { markUpdatesSeen, recordLastViewedInfo, state } from "../state.js";
 
 const UPDATE_CATEGORIES = [
   { key: "", bn: "সব বিভাগ", en: "All Categories" },
@@ -33,13 +33,14 @@ function natureBadge(nature) {
 }
 
 export async function renderUpdates(container) {
-  const updates = await api.getUpdates();
+  let updates = await api.getUpdates();
   if (updates.length) {
     markUpdatesSeen(updates.map((u) => u.id));
     const badge = document.getElementById("header-notif-badge");
     if (badge) badge.style.display = "none";
   }
   let activeCat = "";
+  let isRefreshing = false;
 
   function openDetailModal(upd) {
     recordLastViewedInfo({
@@ -101,14 +102,20 @@ export async function renderUpdates(container) {
 
   function draw() {
     const filtered = updates.filter((u) => !activeCat || u.category === activeCat);
+    const isBn = state.lang === "bn";
 
     container.innerHTML = `
       <div class="page-enter" style="display:flex;flex-direction:column;gap:1.15rem;">
         ${renderOfflineBanner()}
 
-        <div>
-          <h1>${t("updatesTitle")}</h1>
-          <p style="margin:0;">${t("updatesSub")}</p>
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:0.75rem;flex-wrap:wrap;">
+          <div>
+            <h1>${t("updatesTitle")}</h1>
+            <p style="margin:0;">${t("updatesSub")}</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="refresh-live-updates-btn" ${isRefreshing ? "disabled" : ""}>
+            ${icon("rotateCw", 14)} <span>${isRefreshing ? (isBn ? "আপডেট হচ্ছে..." : "Refreshing...") : isBn ? "লাইভ নিউজ রিফ্রেশ" : "Refresh Live News"}</span>
+          </button>
         </div>
 
         <div class="toolbar-card" style="margin-bottom:0;">
@@ -126,17 +133,17 @@ export async function renderUpdates(container) {
             ${filtered
               .map(
                 (u) => `
-              <article class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:0.85rem;">
+              <article class="card card-interactive" data-upd-url="${u.sourceUrl || ""}" style="display:flex;flex-direction:column;justify-content:space-between;gap:0.85rem;cursor:pointer;">
                 <div>
                   <div class="chip-row" style="margin-bottom:0.45rem;">
+                    <span class="badge badge-emerald">${u.sourceName || "BRTA"}</span>
                     ${natureBadge(u.ruleNature)}
                     <span class="badge badge-neutral">${pick(u, "categoryLabelBn", "categoryLabelEn")}</span>
                   </div>
                   <h3>${pick(u, "titleBn", "titleEn")}</h3>
                   <p style="font-size:0.88rem;margin-bottom:0.6rem;">${pick(u, "summaryBn", "summaryEn")}</p>
                   <div style="font-size:0.78rem;color:var(--text-muted);display:flex;flex-direction:column;gap:0.15rem;">
-                    <span>${t("updatesPubDate")} <strong>${u.publicationDate}</strong> • ${t("updatesEffDate")} <strong>${u.effectiveDate}</strong></span>
-                    <span>${t("labelVerifiedAt")} <strong>${u.lastVerifiedAt}</strong> • ${u.sourceName}</span>
+                    <span>${t("updatesPubDate")} <strong>${u.publicationDate}</strong> • ${u.sourceName}</span>
                   </div>
                 </div>
                 <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.5rem;padding-top:0.65rem;border-top:1px solid var(--border-color);">
@@ -156,6 +163,22 @@ export async function renderUpdates(container) {
       </div>
     `;
 
+    document.getElementById("refresh-live-updates-btn")?.addEventListener("click", async () => {
+      if (isRefreshing) return;
+      isRefreshing = true;
+      draw();
+      try {
+        await api.refreshUpdates();
+        updates = await api.getUpdates();
+        showToast(isBn ? "লাইভ ট্রাফিক ও আইন নিউজ আপডেট হয়েছে" : "Live traffic & law news refreshed", "success");
+      } catch {
+        showToast(isBn ? "রিফ্রেশ করা যায়নি, সংরক্ষিত আপডেট দেখানো হচ্ছে" : "Could not refresh, showing cached updates", "warning");
+      } finally {
+        isRefreshing = false;
+        draw();
+      }
+    });
+
     container.querySelectorAll("[data-ucat]").forEach((btn) => {
       btn.addEventListener("click", () => {
         activeCat = btn.getAttribute("data-ucat") || "";
@@ -164,9 +187,18 @@ export async function renderUpdates(container) {
     });
 
     container.querySelectorAll("[data-open-upd]").forEach((btn) => {
-      btn.addEventListener("click", () => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
         const u = updates.find((x) => x.id === btn.getAttribute("data-open-upd"));
         if (u) openDetailModal(u);
+      });
+    });
+
+    container.querySelectorAll("[data-upd-url]").forEach((cardEl) => {
+      cardEl.addEventListener("click", (e) => {
+        if (e.target.closest("a, button")) return;
+        const url = cardEl.getAttribute("data-upd-url");
+        if (url) window.open(url, "_blank", "noopener,noreferrer");
       });
     });
   }

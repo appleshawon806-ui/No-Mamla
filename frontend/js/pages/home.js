@@ -46,29 +46,48 @@ export async function renderHome(container) {
     { href: "#about", icon: "shieldCheck", labelKey: "tileSources", cls: "" },
   ];
 
-  const visualUpdates = [
+  const visualImages = [
+    "./assets/update-helmet-license.jpg",
+    "./assets/update-speed-highway.jpg",
+    "./assets/update-digital-docs.jpg",
+  ];
+  const fallbackVisualUpdates = [
     {
       href: "#updates",
-      img: "./assets/update-helmet-license.jpg",
-      badgeKey: "updCard1Badge",
-      titleKey: "updCard1Title",
+      img: visualImages[0],
+      badge: t("updCard1Badge"),
+      title: t("updCard1Title"),
       meta: "2026-12-01 • BRTA / RTA 2018",
+      external: false,
     },
     {
       href: "#updates",
-      img: "./assets/update-speed-highway.jpg",
-      badgeKey: "updCard2Badge",
-      titleKey: "updCard2Title",
+      img: visualImages[1],
+      badge: t("updCard2Badge"),
+      title: t("updCard2Title"),
       meta: "2024-05-08 • BRTA Guidelines",
+      external: false,
     },
     {
       href: "#updates",
-      img: "./assets/update-digital-docs.jpg",
-      badgeKey: "updCard3Badge",
-      titleKey: "updCard3Title",
+      img: visualImages[2],
+      badge: t("updCard3Badge"),
+      title: t("updCard3Title"),
       meta: "2024-01-15 • BSP Portal",
+      external: false,
     },
   ];
+  const visualUpdates =
+    Array.isArray(updates) && updates.length
+      ? updates.slice(0, 3).map((u, idx) => ({
+          href: u.sourceUrl || "#updates",
+          img: visualImages[idx % visualImages.length],
+          badge: u.sourceName || pick(u, "categoryLabelBn", "categoryLabelEn") || "BRTA",
+          title: pick(u, "titleBn", "titleEn"),
+          meta: `${u.publicationDate || ""} • ${pick(u, "categoryLabelBn", "categoryLabelEn")}`,
+          external: Boolean(u.sourceUrl && u.sourceUrl.startsWith("http")),
+        }))
+      : fallbackVisualUpdates;
 
   container.innerHTML = `
     <div class="page-enter">
@@ -113,16 +132,16 @@ export async function renderHome(container) {
           ${visualUpdates
             .map(
               (card) => `
-            <a href="${card.href}" class="update-visual-card" style="background-image:url('${card.img}');">
+            <a href="${card.href}" ${card.external ? 'target="_blank" rel="noopener noreferrer"' : ""} class="update-visual-card" style="background-image:url('${card.img}');">
               <div class="update-visual-top">
-                <span class="update-visual-pill">${t(card.badgeKey)}</span>
+                <span class="update-visual-pill">${card.badge}</span>
               </div>
               <div class="update-visual-bottom">
                 <div>
-                  <h3 class="update-visual-title">${t(card.titleKey)}</h3>
+                  <h3 class="update-visual-title">${card.title}</h3>
                   <div class="update-visual-meta">${card.meta}</div>
                 </div>
-                <span class="update-visual-arrow" aria-hidden="true">${icon("chevronRight", 18)}</span>
+                <span class="update-visual-arrow" aria-hidden="true">${icon(card.external ? "external" : "chevronRight", 18)}</span>
               </div>
             </a>`
             )
