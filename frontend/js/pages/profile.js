@@ -39,7 +39,118 @@ function readFileAsDataUrl(file) {
   });
 }
 
+function escHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+async function renderPublicUserProfile(container, userName) {
+  const isBn = state.lang === "bn";
+  const messages = await api.getUniChatMessages().catch(() => []);
+  const userMsgs = messages.filter((m) => (m.senderName || "").trim() === userName);
+  const latestWithAvatar = [...userMsgs].reverse().find((m) => m.senderAvatar);
+  const latestMsg = userMsgs[userMsgs.length - 1];
+  const avatar = latestWithAvatar?.senderAvatar || "";
+  const city = latestMsg?.senderCity || "Dhaka";
+  const safeName = escHtml(userName);
+  const safeCity = escHtml(city);
+
+  container.innerHTML = `
+    <div class="page-enter" style="display:flex;flex-direction:column;gap:1.25rem;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;flex-wrap:wrap;">
+        <button type="button" class="btn btn-secondary btn-sm" id="back-to-unichat-btn">
+          ${icon("arrowLeft", 15)} <span>${isBn ? "ইউনিচ্যাটে ফিরুন" : "Back to UniChat"}</span>
+        </button>
+        <span class="badge badge-neutral">${isBn ? "কমিউনিটি রাইডার প্রোফাইল" : "Community Rider Profile"}</span>
+      </div>
+
+      <section class="card profile-hero-card">
+        <div class="profile-cover-banner"></div>
+        <div class="profile-hero-body">
+          <div class="profile-hero-avatar profile-avatar-lg">
+            ${
+              avatar
+                ? `<img src="${escHtml(avatar)}" alt="${safeName}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" />`
+                : `<span style="color:var(--brand-primary);">${icon("user", 40)}</span>`
+            }
+          </div>
+          <div style="display:inline-flex;align-items:center;gap:0.38rem;">
+            <h2 style="margin:0;font-size:1.28rem;" id="public-profile-name">${safeName}</h2>
+            <span style="color:var(--brand-primary);display:inline-flex;">${icon("shieldCheck", 17)}</span>
+          </div>
+          <span class="badge badge-emerald" style="margin-top:0.35rem;">${safeCity} • ${isBn ? "নো মামলা রাইডার" : "No Mamla Rider"}</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 style="margin:0 0 0.85rem;">${isBn ? "রাইডার তথ্য" : "Rider Information"}</h2>
+        <div class="profile-info-list">
+          <div class="profile-info-row">
+            <span class="profile-info-icon">${icon("user", 18)}</span>
+            <div>
+              <div class="profile-info-label">${t("profileNameLabel")}</div>
+              <div class="profile-info-value">${safeName}</div>
+            </div>
+          </div>
+          <div class="profile-info-row">
+            <span class="profile-info-icon">${icon("mapPin", 18)}</span>
+            <div>
+              <div class="profile-info-label">${t("profileCityLabel")}</div>
+              <div class="profile-info-value">${safeCity}</div>
+            </div>
+          </div>
+          <div class="profile-info-row">
+            <span class="profile-info-icon">${icon("messageCircle", 18)}</span>
+            <div>
+              <div class="profile-info-label">${isBn ? "ইউনিচ্যাট মেসেজ" : "UniChat Messages"}</div>
+              <div class="profile-info-value">${userMsgs.length}</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      ${
+        userMsgs.length
+          ? `<section class="card">
+              <h2 style="margin:0 0 0.75rem;">${isBn ? "সাম্প্রতিক ইউনিচ্যাট পোস্ট" : "Recent UniChat Posts"}</h2>
+              <div style="display:flex;flex-direction:column;gap:0.6rem;">
+                ${userMsgs
+                  .slice(-5)
+                  .reverse()
+                  .map(
+                    (m) => `
+                  <div style="padding:0.65rem 0.8rem;border-radius:10px;background:var(--bg-muted);border:1px solid var(--border-color);">
+                    ${m.message ? `<div style="font-size:0.9rem;color:var(--text-primary);">${escHtml(m.message)}</div>` : ""}
+                    ${m.imageData ? `<img src="${escHtml(m.imageData)}" alt="Post photo" style="margin-top:0.4rem;max-width:220px;max-height:150px;border-radius:8px;object-fit:cover;display:block;" />` : ""}
+                  </div>
+                `
+                  )
+                  .join("")}
+              </div>
+            </section>`
+          : ""
+      }
+    </div>
+  `;
+
+  document.getElementById("back-to-unichat-btn")?.addEventListener("click", () => {
+    window.location.hash = "#unichat";
+  });
+}
+
 export async function renderProfile(container) {
+  const hashQuery = window.location.hash.split("?")[1] || "";
+  const params = new URLSearchParams(hashQuery);
+  const viewUserName = params.get("user")?.trim() || "";
+  const myName = state.profile?.name?.trim() || "";
+  if (viewUserName && viewUserName !== myName) {
+    await renderPublicUserProfile(container, viewUserName);
+    return;
+  }
+
   let vehicles = await api.getVehicles().catch(() => []);
   let tempPhoto = state.profile.photoDataUrl || "";
 
