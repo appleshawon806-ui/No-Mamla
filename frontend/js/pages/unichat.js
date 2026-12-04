@@ -194,30 +194,47 @@ export async function renderUniChat(container) {
       .map((m) => {
         const isMine = m.senderName === myName;
         const showPicker = openPickerMsgId === m.id;
+        const myMsgAvatar = m.senderAvatar || myAvatar;
+        const avatarHtml = !isMine
+          ? `<div class="unichat-avatar">
+              ${
+                m.senderAvatar
+                  ? `<img src="${escHtml(m.senderAvatar)}" alt="${escHtml(m.senderName)}" />`
+                  : icon("user", 16)
+              }
+            </div>`
+          : "";
+        const myAvatarHtml = isMine
+          ? `<a href="#profile" class="unichat-avatar unichat-profile-link" data-go-profile="1" title="${isBn ? "আমার প্রোফাইল দেখুন" : "View my profile"}" aria-label="${isBn ? "আমার প্রোফাইল" : "My profile"}">
+              ${
+                myMsgAvatar
+                  ? `<img src="${escHtml(myMsgAvatar)}" alt="${escHtml(m.senderName)}" />`
+                  : icon("user", 16)
+              }
+            </a>`
+          : "";
+        const senderNameHtml = isMine
+          ? `<a href="#profile" class="unichat-sender-link" data-go-profile="1" title="${isBn ? "আমার প্রোফাইল দেখুন" : "View my profile"}"><strong>${escHtml(m.senderName)}</strong></a>`
+          : `<strong>${escHtml(m.senderName)}</strong>`;
+        const replySenderHtml =
+          m.replyToSender === myName
+            ? `<a href="#profile" class="unichat-sender-link" data-go-profile="1"><strong>${escHtml(m.replyToSender)}</strong></a>`
+            : `<strong>${escHtml(m.replyToSender)}</strong>`;
+
         return `
           <div class="unichat-row ${isMine ? "mine" : ""}" data-msg-row="${escHtml(m.id)}">
-            ${
-              !isMine
-                ? `<div class="unichat-avatar">
-                    ${
-                      m.senderAvatar
-                        ? `<img src="${escHtml(m.senderAvatar)}" alt="${escHtml(m.senderName)}" />`
-                        : icon("user", 16)
-                    }
-                  </div>`
-                : ""
-            }
+            ${avatarHtml}
             <div class="unichat-msg-col ${isMine ? "mine" : ""}">
               <div class="unichat-bubble ${isMine ? "mine" : ""}">
                 <div class="unichat-meta">
-                  <strong>${escHtml(m.senderName)}</strong>
+                  ${senderNameHtml}
                   <span>${escHtml(m.senderCity || "Dhaka")} • ${formatChatTime(m.createdAt)}</span>
                 </div>
 
                 ${
                   m.replyToSender
                     ? `<div class="unichat-reply-quote">
-                        <strong>${escHtml(m.replyToSender)}</strong>
+                        ${replySenderHtml}
                         <span>${escHtml(m.replyToText || (isBn ? "ছবি" : "Photo"))}</span>
                       </div>`
                     : ""
@@ -259,10 +276,19 @@ export async function renderUniChat(container) {
 
               ${renderReactionsHtml(m)}
             </div>
+            ${myAvatarHtml}
           </div>
         `;
       })
       .join("");
+
+    // Bind profile links on own name/avatar
+    listEl.querySelectorAll("[data-go-profile]").forEach((el) => {
+      el.addEventListener("click", (e) => {
+        e.preventDefault();
+        window.location.hash = "#profile";
+      });
+    });
 
     // Bind image zoom
     listEl.querySelectorAll("[data-zoom-img]").forEach((img) => {

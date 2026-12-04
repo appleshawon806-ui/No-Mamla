@@ -3885,3 +3885,24 @@ mark.search-hl {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+.unichat-profile-link {
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.unichat-profile-link:hover {
+  transform: scale(1.08);
+  box-shadow: 0 0 0 2px var(--brand-primary);
+}
+
+.unichat-sender-link {
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.unichat-sender-link:hover strong {
+  text-decoration: underline;
+}
